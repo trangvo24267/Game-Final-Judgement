@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Weighing of the Heart</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&amp;family=Noto+Sans+Egyptian+Hieroglyphs&amp;display=swap" rel="stylesheet">
+  <style>
+    body {
+      box-sizing: border-box;
+    }
+    
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+    
+    @keyframes pulse-glow {
+      0%, 100% { filter: drop-shadow(0 0 5px #d4af37); }
+      50% { filter: drop-shadow(0 0 20px #ffd700); }
+    }
+    
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-10px); }
+      75% { transform: translateX(10px); }
+    }
+    
+    @keyframes scaleWeigh {
+      0% { transform: translateY(0) rotateZ(0deg); }
+      50% { transform: translateY(-8px) rotateZ(2deg); }
+      100% { transform: translateY(0) rotateZ(0deg); }
+    }
+    
+    .animate-float { animation: float 3s ease-in-out infinite; }
+    .animate-glow { animation: pulse-glow 2s ease-in-out infinite; }
+    .animate-fadeInUp { animation: fadeInUp 0.8s ease-out forwards; }
+    .animate-shake { animation: shake 0.5s ease-in-out; }
+    .animate-weigh { animation: scaleWeigh 2s ease-in-out infinite; }
+    
+    .papyrus-bg {
+      background: linear-gradient(135deg, #d4a574 0%, #c89968 25%, #b8885c 50%, #c89968 75%, #d4a574 100%);
+    }
+    
+    .gold-glow {
+      text-shadow: 0 0 10px #d4af37, 0 0 20px #ffd700;
+    }
+
+    .game-container {
+      background: linear-gradient(to bottom, #2d1810 0%, #3d2415 50%, #2d1810 100%);
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full bg-black">
+  <div id="app" class="h-full w-full overflow-auto game-container"><!-- Screen 1: Intro -->
+   <div id="screen-intro" class="min-h-full flex flex-col items-center justify-center p-6 papyrus-bg">
+    <div class="max-w-3xl w-full animate-fadeInUp"><!-- Grand Intro Scene - Actual Egyptian Art -->
+     <div class="relative mb-8 h-96 rounded-lg overflow-hidden shadow-2xl border-4 border-yellow-600"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcScoozFq_TFYuTBeRh5wVz-Ip4aiaO9zxfUpI86ZmK9Qs1m76ZSGDp8Gl0&amp;s=10" alt="Egyptian Last Judgement - Weighing of the Heart" class="w-full h-full object-cover" loading="lazy" onerror="console.error('Image failed to load:', this.src); this.style.background='#d4a574'; this.alt='Egyptian Last Judgement artwork';">
+     </div><!-- Title Card -->
+     <div class="bg-black/60 backdrop-blur-sm rounded-lg p-8 border-4 border-yellow-600 shadow-2xl mb-6">
+      <h1 id="game-title" class="text-5xl font-bold text-center mb-4 gold-glow" style="font-family: 'Cinzel', serif;">The Weighing of the Heart</h1>
+      <div class="text-center text-yellow-500 text-2xl mb-4" style="font-family: 'Noto Sans Egyptian Hieroglyphs';">
+       𓂀 𓆣 𓃭 𓅃 𓂀
+      </div>
+      <p id="welcome-message" class="text-lg text-amber-100 text-center mb-4" style="font-family: 'Cinzel', serif;">Journey through the Duat and face the scales of Ma'at</p>
+      <p class="text-sm text-amber-200 text-center" style="font-family: 'Cinzel', serif;">Your heart will be weighed against the Feather of Truth. Answer wisely, mortal, for your eternal soul hangs in the balance.</p>
+     </div><!-- Buttons -->
+     <div class="flex gap-4 justify-center flex-wrap"><button id="start-btn" class="px-10 py-4 bg-yellow-600 hover:bg-yellow-700 text-black text-lg font-bold rounded-lg shadow-lg transform hover:scale-105 transition-all duration-300 animate-glow" style="font-family: 'Cinzel', serif;"> Begin Judgement </button> <button id="demo-btn" class="px-10 py-4 bg-blue-600 hover:bg-blue-700 text-white text-lg font-bold rounded-lg shadow-lg transform hover:scale-105 transition-all duration-300" style="font-family: 'Cinzel', serif;"> Watch Demo </button>
+     </div>
+    </div>
+   </div><!-- Screen 2: Questions -->
+   <div id="screen-questions" class="min-h-full flex flex-col items-center justify-center p-6 hidden game-container">
+    <div class="max-w-3xl w-full"><!-- Hall of Judgement Background Scene - Question Artwork -->
+     <div class="relative mb-8 h-80 rounded-lg overflow-hidden shadow-2xl border-4 border-yellow-600"><img id="question-image" src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/8c/Ani_papyrus_judgement_of_Hunefer.jpg/1200px-Ani_papyrus_judgement_of_Hunefer.jpg" alt="Egyptian papyrus scene" class="w-full h-full object-cover" loading="lazy" onerror="console.error('Image failed to load:', this.src); this.style.background='#8b6f47'; this.alt='Egyptian scene';">
+     </div><!-- Question Card -->
+     <div class="bg-gradient-to-b from-amber-900 to-amber-800 rounded-lg p-8 shadow-2xl border-4 border-yellow-600">
+      <p class="text-yellow-400 text-sm mb-2 tracking-widest text-center" style="font-family: 'Cinzel', serif;">QUESTION <span id="question-num">1</span> OF 3</p><!-- Progress bars -->
+      <div class="flex gap-2 mb-6">
+       <div id="prog-1" class="h-2 flex-1 bg-yellow-700 rounded"></div>
+       <div id="prog-2" class="h-2 flex-1 bg-yellow-700 rounded"></div>
+       <div id="prog-3" class="h-2 flex-1 bg-yellow-700 rounded"></div>
+      </div>
+      <h2 id="question-text" class="text-2xl font-bold text-amber-100 mb-8 text-center" style="font-family: 'Cinzel', serif;">Loading question...</h2>
+      <div class="space-y-4"><button id="choice-a" class="w-full p-4 bg-amber-700 hover:bg-amber-600 text-amber-50 text-lg font-semibold rounded-lg border-2 border-yellow-600 transition-all duration-300 transform hover:scale-102 text-left shadow-lg" style="font-family: 'Cinzel', serif;"> A) Choice A </button> <button id="choice-b" class="w-full p-4 bg-amber-700 hover:bg-amber-600 text-amber-50 text-lg font-semibold rounded-lg border-2 border-yellow-600 transition-all duration-300 transform hover:scale-102 text-left shadow-lg" style="font-family: 'Cinzel', serif;"> B) Choice B </button>
+      </div><!-- Score indicator -->
+      <div class="mt-6 text-center">
+       <p class="text-yellow-300 font-semibold" style="font-family: 'Cinzel', serif;">Heart Weight: <span id="score" class="text-yellow-400">⚖️ Balanced</span></p>
+      </div>
+     </div>
+    </div>
+   </div><!-- Screen 3A: Success -->
+   <div id="screen-success" class="min-h-full flex flex-col items-center justify-center p-6 hidden game-container">
+    <div class="max-w-3xl w-full animate-fadeInUp"><!-- Paradise Scene - Authentic Egyptian Aaru -->
+     <div class="relative mb-8 h-96 rounded-lg overflow-hidden shadow-2xl border-4 border-green-500"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/Osiris.svg/1024px-Osiris.svg.png" alt="Osiris in paradise - Field of Reeds" class="w-full h-full object-cover" loading="lazy" onerror="console.error('Image failed to load:', this.src); this.style.background='linear-gradient(to bottom, #2d5016, #4a7c2c)'; this.alt='Osiris artwork';">
+     </div><!-- Success Message -->
+     <div class="bg-gradient-to-b from-green-900 to-green-800 rounded-lg p-8 shadow-2xl border-4 border-green-500">
+      <div class="text-center text-4xl mb-4" style="font-family: 'Noto Sans Egyptian Hieroglyphs';">
+       𓂀 𓆣 𓅃 𓆗 𓂀
+      </div>
+      <h2 class="text-4xl font-bold text-green-100 mb-4 text-center gold-glow" style="font-family: 'Cinzel', serif;">You Are Worthy!</h2>
+      <p class="text-green-100 text-lg mb-6 text-center" style="font-family: 'Cinzel', serif;">Your heart was as light as the Feather of Ma'at. Osiris welcomes you to Aaru—the Field of Reeds eternal.</p>
+      <div class="bg-green-800 border-2 border-green-400 rounded-lg p-4 mb-4">
+       <p class="text-green-100 font-bold text-center" style="font-family: 'Cinzel', serif;">🌾 Paradise Awaits 🌾</p>
+      </div>
+     </div><button id="play-again-success" class="mt-8 px-10 py-4 bg-green-600 hover:bg-green-700 text-white text-lg font-bold rounded-lg shadow-lg transform hover:scale-105 transition-all duration-300" style="font-family: 'Cinzel', serif;"> Journey Again </button>
+    </div>
+   </div><!-- Screen 3B: Failure -->
+   <div id="screen-failure" class="min-h-full flex flex-col items-center justify-center p-6 hidden game-container">
+    <div class="max-w-3xl w-full animate-fadeInUp"><!-- Duat Scene - Underworld with Ammit -->
+     <div class="relative mb-8 h-96 rounded-lg overflow-hidden shadow-2xl border-4 border-red-600"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c8/Ammit.svg/1024px-Ammit.svg.png" alt="Ammit - The devourer of souls" class="w-full h-full object-cover" loading="lazy" onerror="console.error('Image failed to load:', this.src); this.style.background='linear-gradient(to bottom, #330000, #1a0000)'; this.alt='Ammit artwork';">
+     </div><!-- Failure Message -->
+     <div class="bg-gradient-to-b from-red-900 to-red-800 rounded-lg p-8 shadow-2xl border-4 border-red-600">
+      <div class="text-center text-4xl mb-4" style="font-family: 'Noto Sans Egyptian Hieroglyphs';">
+       ������ 𓆗 𓃒 𓆈 𓃭
+      </div>
+      <h2 class="text-4xl font-bold text-red-100 mb-4 text-center gold-glow" style="font-family: 'Cinzel', serif;">Soul Devoured</h2>
+      <p class="text-red-100 text-lg mb-6 text-center" style="font-family: 'Cinzel', serif;">Alas! Your heart was heavier than the Feather of Ma'at. Ammit awaits, and your soul is condemned to the Duat eternal.</p>
+      <div class="bg-red-800 border-2 border-red-500 rounded-lg p-4 mb-4">
+       <p class="text-red-100 font-bold text-center" style="font-family: 'Cinzel', serif;">💀 Eternal Darkness 💀</p>
+      </div>
+     </div><button id="play-again-failure" class="mt-8 px-10 py-4 bg-red-700 hover:bg-red-800 text-white text-lg font-bold rounded-lg shadow-lg transform hover:scale-105 transition-all duration-300" style="font-family: 'Cinzel', serif;"> Try Again </button>
+    </div>
+   </div>
+  </div>
+  <script>
+    const defaultConfig = {
+      game_title: "The Weighing of the Heart",
+      welcome_text: "Journey through the Duat and face the scales of Ma'at"
+    };
+
+    let currentQuestion = 0;
+    let score = 0;
+    let isDemoMode = false;
+    
+    const questions = [
+      {
+        text: "A stranger collapses from hunger at the market. Do you...",
+        choices: [
+          { text: "Give them food and water, even though it costs you dearly", correct: true },
+          { text: "Pass by—they are not your responsibility", correct: false }
+        ]
+      },
+      {
+        text: "You witness a merchant using false weights to cheat customers. Do you...",
+        choices: [
+          { text: "Report them to authorities, upholding Ma'at's truth", correct: true },
+          { text: "Stay silent to avoid trouble", correct: false }
+        ]
+      },
+      {
+        text: "A powerful lord offers you riches to speak falsely against an innocent. Do you...",
+        choices: [
+          { text: "Refuse and speak only truth, regardless of consequences", correct: true },
+          { text: "Accept the offered wealth and speak as commanded", correct: false }
+        ]
+      }
+    ];
+
+    // DOM Elements
+    const screenIntro = document.getElementById('screen-intro');
+    const screenQuestions = document.getElementById('screen-questions');
+    const screenSuccess = document.getElementById('screen-success');
+    const screenFailure = document.getElementById('screen-failure');
+    const startBtn = document.getElementById('start-btn');
+    const demoBtn = document.getElementById('demo-btn');
+    const choiceA = document.getElementById('choice-a');
+    const choiceB = document.getElementById('choice-b');
+    const questionText = document.getElementById('question-text');
+    const questionNum = document.getElementById('question-num');
+    const scoreDisplay = document.getElementById('score');
+    const playAgainSuccess = document.getElementById('play-again-success');
+    const playAgainFailure = document.getElementById('play-again-failure');
+
+    function initGame() {
+      currentQuestion = 0;
+      score = 0;
+      updateProgress();
+      updateScore();
+    }
+
+    function showScreen(screen) {
+      screenIntro.classList.add('hidden');
+      screenQuestions.classList.add('hidden');
+      screenSuccess.classList.add('hidden');
+      screenFailure.classList.add('hidden');
+      screen.classList.remove('hidden');
+    }
+
+    function loadQuestion() {
+      const q = questions[currentQuestion];
+      questionText.textContent = q.text;
+      questionNum.textContent = currentQuestion + 1;
+      
+      const shuffled = [...q.choices].sort(() => Math.random() - 0.5);
+      choiceA.textContent = "A) " + shuffled[0].text;
+      choiceA.dataset.correct = shuffled[0].correct;
+      choiceB.textContent = "B) " + shuffled[1].text;
+      choiceB.dataset.correct = shuffled[1].correct;
+      
+      updateProgress();
+    }
+
+    function updateProgress() {
+      for (let i = 1; i <= 3; i++) {
+        const prog = document.getElementById(`prog-${i}`);
+        if (i <= currentQuestion) {
+          prog.classList.add('bg-yellow-400');
+          prog.classList.remove('bg-yellow-700');
+        }
+      }
+    }
+
+    function updateScore() {
+      if (score > 0) {
+        scoreDisplay.textContent = "⬆️ Heart is Light";
+        scoreDisplay.className = "text-green-400";
+      } else if (score < 0) {
+        scoreDisplay.textContent = "⬇️ Heart is Heavy";
+        scoreDisplay.className = "text-red-400";
+      } else {
+        scoreDisplay.textContent = "⚖️ Balanced";
+        scoreDisplay.className = "text-yellow-400";
+      }
+    }
+
+    function handleAnswer(isCorrect) {
+      if (isCorrect === 'true') {
+        score++;
+      } else {
+        score--;
+      }
+      
+      updateScore();
+      
+      currentQuestion++;
+      
+      setTimeout(() => {
+        if (currentQuestion >= 3) {
+          if (score >= 0) {
+            showScreen(screenSuccess);
+          } else {
+            showScreen(screenFailure);
+          }
+        } else {
+          loadQuestion();
+          if (isDemoMode) {
+            demoPlayNextQuestion();
+          }
+        }
+      }, 800);
+    }
+
+    function demoPlayNextQuestion() {
+      setTimeout(() => {
+        const useCorrect = Math.random() > 0.3;
+        const button = useCorrect ? 
+          choiceA.dataset.correct === 'true' ? choiceA : choiceB :
+          choiceA.dataset.correct === 'false' ? choiceA : choiceB;
+        
+        button.click();
+      }, 2500);
+    }
+
+    function startDemoMode() {
+      isDemoMode = true;
+      initGame();
+      showScreen(screenQuestions);
+      loadQuestion();
+      demoPlayNextQuestion();
+    }
+
+    startBtn.addEventListener('click', () => {
+      isDemoMode = false;
+      initGame();
+      showScreen(screenQuestions);
+      loadQuestion();
+    });
+
+    demoBtn.addEventListener('click', startDemoMode);
+    choiceA.addEventListener('click', () => handleAnswer(choiceA.dataset.correct));
+    choiceB.addEventListener('click', () => handleAnswer(choiceB.dataset.correct));
+
+    playAgainSuccess.addEventListener('click', () => {
+      isDemoMode = false;
+      initGame();
+      showScreen(screenIntro);
+    });
+
+    playAgainFailure.addEventListener('click', () => {
+      isDemoMode = false;
+      initGame();
+      showScreen(screenIntro);
+    });
+
+    // SDK Integration
+    async function onConfigChange(config) {
+      document.getElementById('game-title').textContent = config.game_title || defaultConfig.game_title;
+      document.getElementById('welcome-message').textContent = config.welcome_text || defaultConfig.welcome_text;
+    }
+
+    function mapToCapabilities(config) {
+      return {
+        recolorables: [],
+        borderables: [],
+        fontEditable: undefined,
+        fontSizeable: undefined
+      };
+    }
+
+    function mapToEditPanelValues(config) {
+      return new Map([
+        ["game_title", config.game_title || defaultConfig.game_title],
+        ["welcome_text", config.welcome_text || defaultConfig.welcome_text]
+      ]);
+    }
+
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange,
+        mapToCapabilities,
+        mapToEditPanelValues
+      });
+    }
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9c73774e870587b8',t:'MTc2OTk3MDA2MC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
